@@ -1,14 +1,10 @@
-"""Tableau de bord Streamlit de la veille BODACC de l'Observatoire du Commerce (cinq pages).
+"""Application Streamlit de l'Observatoire du Commerce de Montpellier (pages : voir pages_app.py).
 
 Lancement :  python3 -m streamlit run app.py
 """
 import streamlit as st
 
-import vue_centre
-import vue_chiffres
-import vue_comparaison
-import vue_installer
-import vue_vitalite
+from pages_app import SECTIONS
 from ui_brand import FAVICON_PNG, LOGO_SYMBOLE_PNG
 from ui_theme import appliquer_theme
 
@@ -32,18 +28,6 @@ INTEGRE = "graphique" in st.query_params
 if LOGO_SYMBOLE_PNG.exists() and not INTEGRE:
     st.logo(str(LOGO_SYMBOLE_PNG), size="large")
 
-navigation = st.navigation({
-    # La page par défaut n'a pas d'adresse propre : les pages à intégrer ou à partager ont chacune la leur.
-    "Le centre-ville": [
-        st.Page(vue_centre.page, title="Commerces en difficulté", icon=":material/storefront:", default=True),
-        st.Page(vue_chiffres.page, title="Chiffres clés", icon=":material/insights:", url_path=vue_chiffres.URL_PAGE),
-        st.Page(vue_vitalite.page, title="Vitalité des rues", icon=":material/monitor_heart:", url_path="vitalite"),
-    ],
-    "Outils": [
-        st.Page(vue_installer.page, title="S'installer", icon=":material/key:", url_path="s-installer"),
-        st.Page(vue_comparaison.page, title="Comparer les villes", icon=":material/compare_arrows:",
-                url_path="comparer"),
-    ],
-}, position="hidden" if INTEGRE else "sidebar")
+navigation = st.navigation(SECTIONS, position="hidden" if INTEGRE else "sidebar")
 navigation.run()
 st.markdown(FOOTER, unsafe_allow_html=True)
