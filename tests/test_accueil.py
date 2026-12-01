@@ -19,3 +19,13 @@ def test_carte_score_stable_hausse_et_sans_historique():
 def test_carte_score_echappe_et_borne_la_jauge():
     h = carte_score(120, None, "<b>x</b>")
     assert "width:100%" in h and "&lt;b&gt;" in h
+
+
+def test_carte_generique_sans_jauge():
+    from vue_accueil import carte
+    h = carte("Défaillances · de 12/2025 à 11/2026", "1 234", ligne="soit **4,5** pour 10 000 habitants",
+              evolution="↓ 12 % sur un an")
+    assert "ocm-jauge" not in h and "1 234" in h
+    assert "soit <strong>4,5</strong> pour 10 000 habitants" in h
+    assert "ocm-baisse" in h
+    assert "ocm-stable" in carte("x", "1", evolution="stable sur un an")

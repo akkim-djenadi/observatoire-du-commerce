@@ -186,3 +186,17 @@ def chronologie_par_annee(annonces: pd.DataFrame, debut: date, fin: date) -> go.
          .reset_index(name="n").sort_values("annee"))
     d["periode"] = d["annee"].map(lambda a: f"{a}" + (" *" if a in partielles else ""))
     return _barres_par_type(d, "Année de parution")
+
+
+def barres_annees(libelles: list[str], valeurs: list[int], partielles: list[bool], couleur: str = TERRACOTTA,
+                  hauteur: int = 260) -> go.Figure:
+    """Une barre par année, valeur au-dessus ; l'année en cours (incomplète) en plus clair."""
+    fig = go.Figure(go.Bar(
+        x=libelles, y=valeurs, text=[f"{v:,}".replace(",", "\u202f") for v in valeurs], textposition="outside",
+        cliponaxis=False, marker=dict(color=couleur, opacity=[0.45 if p else 1 for p in partielles], line=dict(width=0)),
+        hovertemplate="%{x} : %{y}<extra></extra>",
+    ))
+    fig = _style(fig, hauteur)
+    fig.update_xaxes(type="category")  # sinon « 2025 » est lu comme un nombre
+    fig.update_yaxes(range=[0, max(valeurs + [1]) * 1.18])
+    return fig
