@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+import rapport_difficultes
 import ui_charts
 import ui_evolution
 import ui_evolution_types
@@ -19,6 +20,7 @@ from ui_theme import en_tete
 from vue_vitalite import donnees as donnees_vitalite
 from classify import FILTRES_LIBELLES
 from config import ZONE_ORDER
+from ui_charts import ZONES_COURTES
 from export_excel import write_excel
 from ouverture import avec_dates_ouverture
 from fiche_aide import CONTACTS_AIDE, extraire_fiche
@@ -350,4 +352,36 @@ def page() -> None:
     write_excel(vue, buffer)
     st.sidebar.download_button("Télécharger l'Excel (vue filtrée)", buffer.getvalue(),
                                file_name=f"veille_bodacc_{rap.ville}_{rap.debut}_{rap.fin}.xlsx",
-                               width="stretch")
+                               width="stretch", icon=":material/table_view:")
+    _bouton_rapport(rap, vue, df, annonces, f)
+
+
+def _bouton_rapport(rap: Rapport, vue: Rapport, df: pd.DataFrame, annonces: pd.DataFrame, f: Filtres) -> None:
+    """Rapport à partager (PDF), préparé à la demande : l'impression par Chrome prend quelques secondes."""
+    cle = (rap.ville, rap.debut, rap.fin, f, len(df), len(annonces))
+    pret = st.session_state.get("rapport_pdf")
+    with st.sidebar:
+        if pret is None or pret[0] != cle:
+            if st.button("Préparer le rapport PDF", width="stretch", icon=":material/picture_as_pdf:",
+                         help="Chiffres, graphiques, évolution, liste des commerces et contacts d'aide, "
+                              "pour la recherche et les filtres affichés."):
+                with st.spinner("Mise en page du rapport…"):
+                    doc_html = rapport_difficultes.construire_html(
+                        rap, df, annonces, indicateurs(vue), _description_filtres(f), date.today())
+                    st.session_state["rapport_pdf"] = (cle, rapport_difficultes.produire(
+                        doc_html, rapport_difficultes.nom_fichier(rap)))
+                st.rerun()
+            return
+        doc = pret[1]
+        st.download_button("Télécharger le rapport" + (" (PDF)" if doc.est_pdf else " (HTML)"), doc.contenu,
+                           file_name=doc.nom_fichier, mime=doc.mime, type="primary", width="stretch",
+                           icon=":material/download:")
+        if not doc.est_pdf:
+            st.caption("PDF indisponible ici : ouvrez le fichier puis « Imprimer › Enregistrer en PDF ».")
+
+
+def _description_filtres(f: Filtres) -> str:
+    parties = [*(ZONES_COURTES.get(z, z) for z in f.zones), *f.secteurs, *f.statuts]
+    if f.recherche:
+        parties.append(f"« {f.recherche} »")
+    return ", ".join(parties)
