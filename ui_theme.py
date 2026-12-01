@@ -25,6 +25,8 @@ _FRISE_SVG = (
     "%3Cpath fill='%23BB502E' d='M0 26V0h36v26h-6V17a12 12 0 0 0-24 0V26z'/%3E%3C/svg%3E"
 )
 
+_FRISE_BLANCHE_SVG = _FRISE_SVG.replace("%23BB502E", "%23FFFFFF")
+
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:ital,wght@0,400;0,600;1,400&display=swap');
@@ -71,6 +73,26 @@ h1, h2, h3, h4, h5, h6, [data-testid="stMetricValue"] {{ font-family: 'Montserra
 [data-testid="stMetric"]:hover {{ transform: translateY(-2px); box-shadow: 0 2px 4px rgba(43,43,43,.06), 0 16px 30px -16px rgba(138,58,32,.4); }}
 [data-testid="stMetricLabel"] p {{ font-size: .74rem !important; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ocm-gris); }}
 [data-testid="stMetricValue"] {{ color: var(--ocm-brique); font-weight: 800; letter-spacing: -.02em; }}
+
+/* Accueil : grande carte de l'indice */
+.ocm-score {{ position: relative; overflow: hidden; padding: 1.4rem 1.5rem 2.4rem; border-radius: 10px; color: #fff;
+  background: linear-gradient(150deg, var(--ocm-terracotta) 0%, var(--ocm-brique) 100%); box-shadow: var(--ocm-ombre); }}
+.ocm-score::after {{ content: ""; position: absolute; inset: auto -10% -1px -10%; height: 26px; opacity: .18;
+  background: url("{_FRISE_BLANCHE_SVG}") repeat-x left bottom / auto 26px; }}
+.ocm-score p {{ margin: 0 !important; color: #fff; }}
+.ocm-score .ocm-score-label {{ font: 700 .72rem/1.2 'Montserrat', sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }}
+.ocm-score .ocm-score-valeur {{ margin-top: .3rem !important; font: 800 clamp(3.4rem, 2.4rem + 3vw, 4.8rem)/1 'Montserrat', sans-serif; letter-spacing: -.04em; }}
+.ocm-score-valeur span {{ font-size: .38em; font-weight: 700; letter-spacing: 0; opacity: .75; margin-left: .15em; }}
+.ocm-jauge {{ height: 6px; margin: 1rem 0 .8rem; border-radius: 3px; background: rgba(255,255,255,.25); }}
+.ocm-jauge span {{ display: block; height: 100%; border-radius: 3px; background: var(--ocm-ocre); }}
+.ocm-score .ocm-score-niveau {{ font-size: 1rem; }}
+.ocm-score .ocm-score-delta {{ display: inline-block; margin-top: .55rem !important; padding: .15rem .6rem; border-radius: 999px;
+  font-size: .85rem; font-weight: 600; background: rgba(255,255,255,.16); }}
+
+/* Accueil : cartes « Explorer les analyses » */
+[data-testid="stPageLink"] a {{ padding-left: 0; }}
+[data-testid="stPageLink"] a p {{ font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.02rem; color: var(--ocm-brique); }}
+[data-testid="stPageLink"] a:hover p {{ color: var(--ocm-terracotta); }}
 
 /* Encadrés, tableaux, onglets */
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {{ border-color: var(--ocm-ligne); }}
