@@ -15,7 +15,7 @@ import ui_evolution
 import ui_evolution_types
 import vue_synthese
 from ui_ville import choisir_ville
-from ui_brand import ENTETE
+from ui_theme import en_tete
 from vue_vitalite import donnees as donnees_vitalite
 from classify import FILTRES_LIBELLES
 from config import ZONE_ORDER
@@ -299,8 +299,8 @@ def _par_procedure(annonces: pd.DataFrame, debut: date, fin: date, depart: int, 
 
 def page() -> None:
     ville, debut, fin, cles, lancer = barre_laterale()
-    st.markdown(ENTETE, unsafe_allow_html=True)
-    st.title("Commerces en difficulté au centre-ville")
+    en_tete("Commerces en difficulté", "Les commerces du centre-ville en redressement, en sauvegarde ou en "
+            "liquidation, d'après les annonces du BODACC.", surtitre="Analyses · Procédures collectives")
     if lancer:
         lancer_recherche(ville, debut, fin)
     rap: Rapport | None = st.session_state.get("rapport")

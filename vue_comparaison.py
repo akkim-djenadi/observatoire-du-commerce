@@ -7,7 +7,7 @@ import streamlit as st
 import comparaison as C
 import explications as E
 import ui_evolution as U
-from ui_brand import ENTETE
+from ui_theme import en_tete
 from ui_charts_comparaison import (COULEUR_MONTPELLIER, MAX_VILLES, PALETTE_VILLES, VILLE_REFERENCE, classement,
                                     courbes)
 
@@ -75,11 +75,10 @@ def _couleurs(villes: list[str]) -> dict[str, str]:
 
 
 def page() -> None:
-    st.markdown(ENTETE, unsafe_allow_html=True)
-    st.title("Comparer les villes")
-    st.markdown("Défaillances, créations et radiations publiées au BODACC, mois par mois. "
-                "Ramenées à la population, elles permettent de comparer le **dynamisme** de villes de tailles "
-                "différentes.")
+    en_tete("Comparer les villes",
+            "Défaillances, créations et radiations publiées au BODACC, mois par mois. Ramenées à la population, "
+            "elles permettent de comparer le **dynamisme** de villes de tailles différentes.",
+            surtitre="Outils · Comparaison entre villes")
     villes, debut, fin, mesure, perimetre, par_hab, lissage = _controles()
     if not villes:
         st.info("Choisissez au moins une ville.")
