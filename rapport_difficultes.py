@@ -188,8 +188,13 @@ jugement publié. Observatoire du Commerce · application développée par Akkim
 </body></html>"""
 
 
+def slug(texte: str) -> str:
+    """Morceau de nom de fichier sûr : « Saint-Étienne » → « saint-etienne »."""
+    return re.sub(r"[^a-z0-9]+", "-", normaliser_nom(texte)).strip("-") or "ville"
+
+
 def nom_fichier(rap: Rapport) -> str:
-    return f"rapport_commerces_difficulte_{normaliser_nom(rap.ville).replace(' ', '-')}_{rap.debut}_{rap.fin}"
+    return f"rapport_commerces_difficulte_{slug(rap.ville)}_{rap.debut}_{rap.fin}"
 
 
 def produire(doc_html: str, base: str) -> Document:
