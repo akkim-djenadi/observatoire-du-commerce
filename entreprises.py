@@ -1,7 +1,9 @@
 """Enrichissement par l'API Recherche d'entreprises (INSEE / RNE), avec cache local."""
 import json
 import logging
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -10,6 +12,7 @@ from config import ENTREPRISES_PAUSE_S, ENTREPRISES_URL
 from http_client import SourceIndisponible, get_json
 
 log = logging.getLogger(__name__)
+ENTREPRISES_PARALLELE = 4  # requêtes simultanées ; la cadence globale reste celle de ENTREPRISES_PAUSE_S
 
 
 @dataclass(frozen=True)
@@ -52,8 +55,34 @@ def fetch_fiche(siren: str) -> FicheEntreprise:
     return _to_fiche(siren, match[0]) if match else FicheEntreprise(siren=siren)
 
 
+class Cadence:
+    """Espace d'au moins `intervalle` secondes les départs de requêtes, tous fils confondus."""
+
+    def __init__(self, intervalle: float) -> None:
+        self._intervalle = intervalle
+        self._prochain = 0.0
+        self._verrou = threading.Lock()
+
+    def attendre(self) -> None:
+        with self._verrou:
+            maintenant = time.monotonic()
+            depart = max(maintenant, self._prochain)
+            self._prochain = depart + self._intervalle
+        time.sleep(max(0.0, depart - maintenant))
+
+
+def _interroger(siren: str, cadence: Cadence) -> FicheEntreprise | SourceIndisponible:
+    """Fiche ou erreur, renvoyée plutôt que journalisée : le journal s'écrit dans le fil principal (Streamlit)."""
+    cadence.attendre()
+    try:
+        return fetch_fiche(siren)
+    except SourceIndisponible as exc:
+        return exc
+
+
 def fetch_fiches(sirens: set[str], cache_path: Path) -> dict[str, FicheEntreprise]:
-    """Fiches de chaque SIREN ; les fiches déjà connues sont relues depuis le cache."""
+    """Fiches de chaque SIREN ; les fiches déjà connues sont relues depuis le cache, les autres interrogées
+    en parallèle à la cadence permise par l'API."""
     cache: dict[str, dict[str, Any]] = {}
     if cache_path.exists():
         try:
@@ -63,15 +92,16 @@ def fetch_fiches(sirens: set[str], cache_path: Path) -> dict[str, FicheEntrepris
     fiches = {s: FicheEntreprise(**v) for s, v in cache.items() if s in sirens}
     manquants = sorted(s for s in sirens if s and s not in fiches)
     log.info("Entreprises : %d en cache, %d à interroger", len(fiches), len(manquants))
-    for i, siren in enumerate(manquants, 1):
-        try:
-            fiches[siren] = fetch_fiche(siren)
-        except SourceIndisponible as exc:
-            log.warning("SIREN %s non enrichi : %s", siren, exc)
-            continue
-        if i % 50 == 0:
-            log.info("  %d/%d…", i, len(manquants))
-        time.sleep(ENTREPRISES_PAUSE_S)
+    cadence = Cadence(ENTREPRISES_PAUSE_S)
+    with ThreadPoolExecutor(max_workers=ENTREPRISES_PARALLELE) as pool:
+        reponses = pool.map(lambda s: _interroger(s, cadence), manquants)
+        for i, (siren, reponse) in enumerate(zip(manquants, reponses), 1):
+            if isinstance(reponse, SourceIndisponible):
+                log.warning("SIREN %s non enrichi : %s", siren, reponse)
+            else:
+                fiches[siren] = reponse
+            if i % 50 == 0:
+                log.info("  %d/%d…", i, len(manquants))
     merged = {**cache, **{s: asdict(f) for s, f in fiches.items()}}
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(json.dumps(merged, ensure_ascii=False), encoding="utf-8")

@@ -1,4 +1,6 @@
 """Pages de l'application et leur rangement dans le menu (partagé par app.py et la page d'accueil)."""
+import logging
+
 import streamlit as st
 
 import vue_accueil
@@ -23,3 +25,18 @@ SECTIONS = {
     "Le centre-ville": [DIFFICULTES, VITALITE, CHIFFRES],
     "Outils": [INSTALLER, COMPARER],
 }
+
+MESSAGE_ERREUR = ("Cette page a rencontré un problème inattendu. Réessayez dans un instant ; s'il persiste, "
+                  "signalez-le à l'Observatoire du Commerce.")
+
+
+def afficher(navigation) -> None:
+    """Lance la page choisie ; une erreur imprévue donne un message clair au visiteur et le détail au journal.
+
+    st.rerun() et st.stop() ne sont pas interceptés : ils dérivent de BaseException, pas d'Exception.
+    """
+    try:
+        navigation.run()
+    except Exception:  # noqa: BLE001 — dernier filet : pas de trace technique devant le public
+        logging.getLogger("app").exception("Erreur dans la page « %s »", getattr(navigation, "title", "?"))
+        st.error(MESSAGE_ERREUR, icon=":material/error:")
