@@ -11,7 +11,7 @@ import ui_vitalite as UV
 import vitalite_data as VD
 from geo import classify_zone, geocode
 from http_client import SourceIndisponible, get_text
-from ui_brand import ENTETE
+from ui_theme import en_tete
 from ui_charts import ZONES_COURTES
 from vue_vitalite import donnees
 
@@ -108,10 +108,9 @@ def _mode_emploi_feuille() -> None:
 
 
 def page() -> None:
-    st.markdown(ENTETE, unsafe_allow_html=True)
-    st.title("S'installer en centre-ville")
-    st.markdown("Pour les porteurs de projet : les locaux disponibles ou probablement libérés, et des repères sur "
-                "chaque rue (vitalité, offre existante, prix des locaux).")
+    en_tete("S'installer en centre-ville",
+            "Pour les porteurs de projet : les locaux disponibles ou probablement libérés, et des repères sur "
+            "chaque rue (vitalité, offre existante, prix des locaux).", surtitre="Outils · Porteurs de projet")
     d = donnees()
     if d.historique.empty:
         st.info("Les données mensuelles ne sont pas encore collectées.")

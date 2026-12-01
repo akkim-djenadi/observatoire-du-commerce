@@ -11,7 +11,7 @@ import vitalite_data as VD
 from indice import COMPOSANTES, LISSAGE_RUE
 from periode import mois_avant
 from resume_vitalite import evolution_12_mois
-from ui_brand import ENTETE
+from ui_theme import en_tete
 from ui_charts import ZONES_COURTES
 
 CACHE_TTL_S = 3600
@@ -102,8 +102,9 @@ def _methode() -> None:
 
 
 def page() -> None:
-    st.markdown(ENTETE, unsafe_allow_html=True)
-    st.title("Vitalité des rues")
+    en_tete("Vitalité des rues", "Un indice de 0 à 100 pour chaque rue du centre-ville, à partir de six repères : "
+            "solde d'ouvertures et de fermetures, défaillances, diversité de l'offre, part d'indépendants, locaux "
+            "libérés et prix des locaux.", surtitre="Analyses · Indice de vitalité")
     d = donnees()
     if d.historique.empty:
         st.info("Les données mensuelles ne sont pas encore collectées. Lancez `python3 collecte.py` "

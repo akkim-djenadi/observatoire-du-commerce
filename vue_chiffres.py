@@ -10,7 +10,7 @@ import offre
 import ui_vitalite as UV
 import vitalite_data as VD
 from config import APP_URL
-from ui_brand import ENTETE
+from ui_theme import en_tete
 from resume_vitalite import chiffres, entier_signe
 from vue_vitalite import donnees
 
@@ -63,14 +63,15 @@ def page() -> None:
             _graphique(demande, d)
             st.caption(f"Source : Observatoire du Commerce, d'après Sirene, BODACC et DVF · {VD.mois_fr(d.dernier_mois)}")
         return
-    st.markdown(ENTETE, unsafe_allow_html=True)
-    st.title("Chiffres clés")
     if d.historique.empty:
+        en_tete("Chiffres clés", surtitre="Tableau de bord · Centre-ville")
         st.info("Les données mensuelles ne sont pas encore collectées.")
         return
     c = chiffres(d, date.today())
-    st.markdown(f"La vitalité commerciale du **centre-ville de Montpellier** en {VD.mois_fr(d.dernier_mois)}, "
-                f"sur {_nombre(c['stock'])} commerces actifs. Mise à jour chaque mois à partir des données publiques.")
+    en_tete("Chiffres clés",
+            f"La vitalité commerciale du **centre-ville de Montpellier** en {VD.mois_fr(d.dernier_mois)}, sur "
+            f"{_nombre(c['stock'])} commerces actifs. Mise à jour chaque mois à partir des données publiques.",
+            surtitre="Tableau de bord · Centre-ville")
     _tuiles(c)
     for nom, titre in GRAPHIQUES.items():
         st.markdown(f"##### {titre}")
