@@ -4,7 +4,7 @@ Lancement :  python3 -m streamlit run app.py
 """
 import streamlit as st
 
-from pages_app import SECTIONS
+from pages_app import SECTIONS, afficher
 from ui_brand import FAVICON_PNG, LOGO_SYMBOLE_PNG
 from ui_theme import appliquer_theme
 
@@ -29,5 +29,5 @@ if LOGO_SYMBOLE_PNG.exists() and not INTEGRE:
     st.logo(str(LOGO_SYMBOLE_PNG), size="large")
 
 navigation = st.navigation(SECTIONS, position="hidden" if INTEGRE else "sidebar")
-navigation.run()
+afficher(navigation)
 st.markdown(FOOTER, unsafe_allow_html=True)

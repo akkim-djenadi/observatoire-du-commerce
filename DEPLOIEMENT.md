@@ -33,6 +33,9 @@ Vercel reste utile pour donner à l'application une adresse personnalisée (éta
   « Yes, get this app back up » et elle redémarre en une trentaine de secondes.
 - **Première recherche plus lente** : la mémoire des fiches entreprises (`cache/`) est vidée à chaque redémarrage.
   La première recherche sur 6 mois prend alors 1 à 2 minutes, les suivantes sont immédiates.
+- **Rapport PDF** (page Commerces en difficulté) : le fichier `packages.txt` fait installer Chromium par Streamlit
+  Cloud, qui s'en sert pour imprimer le rapport. Si l'installation échoue (voir le journal de déploiement), le bouton
+  propose le rapport en HTML, à imprimer en PDF depuis le navigateur.
 - **Pages de vitalité** (Chiffres clés, Vitalité des rues, S'installer) : elles lisent les fichiers de `data/`,
   mis à jour chaque mois par la collecte automatique. Elles s'affichent donc immédiatement.
 
