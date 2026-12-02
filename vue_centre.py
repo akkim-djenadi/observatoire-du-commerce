@@ -2,6 +2,7 @@
 import calendar
 import io
 import logging
+import threading
 import time
 from dataclasses import replace
 from datetime import date
@@ -51,9 +52,13 @@ class EtapesHandler(logging.Handler):
     def __init__(self, zone) -> None:
         super().__init__(level=logging.INFO)
         self.zone = zone
+        self._fil = threading.get_ident()
 
     def emit(self, record: logging.LogRecord) -> None:
-        self.zone.write(self.format(record))
+        # Streamlit n'accepte d'écriture que depuis le fil de la page (sinon NoSessionContext). Le journal racine
+        # reçoit aussi les messages des requêtes parallèles et des recherches d'autres visiteurs : on les ignore.
+        if threading.get_ident() == self._fil:
+            self.zone.write(self.format(record))
 
 
 @st.cache_resource
