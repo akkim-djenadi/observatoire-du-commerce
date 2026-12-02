@@ -12,6 +12,7 @@ from config import ENTREPRISES_PAUSE_S, ENTREPRISES_URL
 from http_client import SourceIndisponible, get_json
 
 log = logging.getLogger(__name__)
+LOT_ENREGISTRE = 50        # fiches entre deux enregistrements du cache
 ENTREPRISES_PARALLELE = 4  # requêtes simultanées ; la cadence globale reste celle de ENTREPRISES_PAUSE_S
 
 
@@ -80,6 +81,15 @@ def _interroger(siren: str, cadence: Cadence) -> FicheEntreprise | SourceIndispo
         return exc
 
 
+def _enregistrer(cache_path: Path, cache: dict[str, dict[str, Any]], fiches: dict[str, FicheEntreprise]) -> None:
+    """Écrit le cache d'un bloc (fichier temporaire puis renommage) : jamais de fichier à moitié écrit."""
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    temporaire = cache_path.with_name(f"{cache_path.name}.{threading.get_ident()}.tmp")
+    temporaire.write_text(json.dumps({**cache, **{s: asdict(f) for s, f in fiches.items()}}, ensure_ascii=False),
+                          encoding="utf-8")
+    temporaire.replace(cache_path)
+
+
 def fetch_fiches(sirens: set[str], cache_path: Path) -> dict[str, FicheEntreprise]:
     """Fiches de chaque SIREN ; les fiches déjà connues sont relues depuis le cache, les autres interrogées
     en parallèle à la cadence permise par l'API."""
@@ -93,16 +103,19 @@ def fetch_fiches(sirens: set[str], cache_path: Path) -> dict[str, FicheEntrepris
     manquants = sorted(s for s in sirens if s and s not in fiches)
     log.info("Entreprises : %d en cache, %d à interroger", len(fiches), len(manquants))
     cadence = Cadence(ENTREPRISES_PAUSE_S)
-    with ThreadPoolExecutor(max_workers=ENTREPRISES_PARALLELE) as pool:
+    pool = ThreadPoolExecutor(max_workers=ENTREPRISES_PARALLELE)
+    try:
         reponses = pool.map(lambda s: _interroger(s, cadence), manquants)
         for i, (siren, reponse) in enumerate(zip(manquants, reponses), 1):
             if isinstance(reponse, SourceIndisponible):
                 log.warning("SIREN %s non enrichi : %s", siren, reponse)
             else:
                 fiches[siren] = reponse
-            if i % 50 == 0:
+            if i % LOT_ENREGISTRE == 0:
+                _enregistrer(cache_path, cache, fiches)
                 log.info("  %d/%d…", i, len(manquants))
-    merged = {**cache, **{s: asdict(f) for s, f in fiches.items()}}
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(json.dumps(merged, ensure_ascii=False), encoding="utf-8")
+    finally:
+        # Recherche interrompue (erreur, visiteur qui change de page) : on garde l'acquis, on annule le reste
+        pool.shutdown(wait=True, cancel_futures=True)
+        _enregistrer(cache_path, cache, fiches)
     return fiches
