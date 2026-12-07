@@ -114,3 +114,16 @@ def test_charger_villes_isole_les_erreurs(monkeypatch):
     res = C.charger_villes(("Montpellier", "Inconnue"), date(2026, 1, 1), date(2026, 1, 31))
     assert [r.demande for r in res] == ["Montpellier", "Inconnue"]
     assert res[0].series is not None and res[1].erreur.startswith("Commune introuvable")
+
+
+def test_defaillances_sans_listes_de_creances(monkeypatch):
+    """Les « listes des créances nées après le jugement d'ouverture » ne sont pas des défaillances."""
+    requetes = []
+    monkeypatch.setattr(C, "_agreger", lambda where, group_by: requetes.append(where) or pd.DataFrame(
+        columns=["mois", "familleavis", "n"] if "familleavis" in group_by else ["mois", "n"]))
+    C.series_commune(C.Commune("Lattes", "34129", "34", 17351, ("34970",)), date(2025, 12, 1), date(2026, 11, 30))
+    ouvertures = [w for w in requetes if "ouverture" in w]
+    assert len(ouvertures) == 1
+    assert C.CLAUSE_OUVERTURE in ouvertures[0]
+    assert "NOT search(jugement, '\"avis de dépôt\"')" in C.CLAUSE_OUVERTURE
+    assert "NOT search(jugement, '\"extrait de jugement\"')" in C.CLAUSE_OUVERTURE

@@ -37,6 +37,12 @@ MOTS_COMMERCE = (
 )
 MOTS_EXCLUS = ("internet", "ligne", "distance")  # vente en ligne : pas un commerce de centre-ville
 
+# Jugements d'ouverture seulement : le mot « ouverture » figure aussi dans les « listes des créances nées après le
+# jugement d'ouverture » (avis de dépôt) et dans certains extraits, qui ne sont pas de nouvelles défaillances.
+# Vérifié annonce par annonce (12/2025–11/2026) : Lattes 44, Béziers 114, Montpellier 437.
+CLAUSE_OUVERTURE = ("search(jugement, 'ouverture') AND NOT search(jugement, '\"avis de dépôt\"') "
+                    "AND NOT search(jugement, '\"extrait de jugement\"')")
+
 PERIMETRE_TOUT = "Toutes activités"
 PERIMETRE_COMMERCES = "Commerces (estimation par mots-clés)"
 
@@ -123,7 +129,7 @@ def series_commune(c: Commune, debut: date, fin: date, perimetre: str = PERIMETR
     requetes = [
         (f"{base} AND familleavis in ({familles})", "date_format(dateparution, 'yyyy-MM') as mois, familleavis"),
         # Défaillances : seuls les jugements d'ouverture (redressement, liquidation, sauvegarde)
-        (f"{base} AND familleavis = 'collective' AND search(jugement, 'ouverture')",
+        (f"{base} AND familleavis = 'collective' AND {CLAUSE_OUVERTURE}",
          "date_format(dateparution, 'yyyy-MM') as mois"),
     ]
     with ThreadPoolExecutor(max_workers=2) as pool:
