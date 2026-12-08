@@ -21,3 +21,7 @@ alerte.md
 
 # Brouillons HTML de la note (seul le PDF est publié)
 rapports/*.html
+
+# Données foncières : seules celles de Montpellier sont versionnées, les autres villes se préparent dans l'appli
+data/foncier/*
+!data/foncier/*_34172.*
