@@ -66,6 +66,21 @@ Les locaux confirmés apparaissent en ocre sur la carte, au plus une heure aprè
 Attention : une feuille publiée sur le web est lisible par toute personne qui a le lien. N'y mettez que ce qui
 peut être public (pas de numéro de téléphone personnel sans accord).
 
+## 4 bis. Facultatif : page « Histoire du Commerce »
+
+La page fonctionne sans aucun réglage avec les sources gratuites (registre Sirene, BODACC, Base Adresse Nationale).
+Trois secrets facultatifs, dans **Settings › Secrets** :
+```toml
+PAPPERS_API_KEY = "votre clé Pappers"          # historique complet des comptes (une requête par exploitant)
+SIGNALEMENT_EMAIL = "adresse de réception"      # le bouton « Signaler une erreur » prépare un courriel vers elle
+SIGNALEMENT_WEBHOOK_URL = "https://…"           # ou : envoi direct du signalement (JSON) à un webhook
+```
+Sans `PAPPERS_API_KEY`, Pappers n'est jamais appelé. Sans adresse de signalement, le formulaire invite à contacter
+l'Observatoire directement.
+
+Les corrections constatées sur place se saisissent dans `data/verifications_terrain.json` (mode d'emploi dans le
+fichier) : elles s'affichent dans le dossier avec le badge « Vérifié terrain ».
+
 ## 5. Après la mise en ligne : l'adresse publique
 
 Le code d'intégration des graphiques (page « Chiffres clés ») utilise l'adresse de l'application, réglée dans

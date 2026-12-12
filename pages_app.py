@@ -10,6 +10,7 @@ import vue_comparaison
 import vue_foncier
 import vue_installer
 import vue_vitalite
+from pages import histoire_commerce
 
 ACCUEIL = st.Page(vue_accueil.page, title="Accueil", icon=":material/space_dashboard:", default=True)
 DIFFICULTES = st.Page(vue_centre.page, title="Commerces en difficulté", icon=":material/storefront:",
@@ -19,13 +20,15 @@ CHIFFRES = st.Page(vue_chiffres.page, title="Chiffres clés", icon=":material/in
 VITALITE = st.Page(vue_vitalite.page, title="Vitalité des rues", icon=":material/monitor_heart:", url_path="vitalite")
 INSTALLER = st.Page(vue_installer.page, title="S'installer", icon=":material/key:", url_path="s-installer")
 FONCIER = st.Page(vue_foncier.page, title="Foncier commercial", icon=":material/apartment:", url_path="foncier")
+HISTOIRE = st.Page(histoire_commerce.page, title="Histoire du Commerce", icon=":material/history:",
+                   url_path="histoire-commerce")
 COMPARER = st.Page(vue_comparaison.page, title="Comparer les villes", icon=":material/compare_arrows:",
                    url_path="comparer")
 
 SECTIONS = {
     "": [ACCUEIL],
     "Le centre-ville": [DIFFICULTES, VITALITE, CHIFFRES],
-    "Outils": [INSTALLER, FONCIER, COMPARER],
+    "Outils": [INSTALLER, FONCIER, HISTOIRE, COMPARER],
 }
 
 MESSAGE_ERREUR = ("Cette page a rencontré un problème inattendu. Réessayez dans un instant ; s'il persiste, "
