@@ -15,6 +15,7 @@ Deux façons de l'utiliser : un tableau de bord dans le navigateur, ou des comma
 | Chiffres clés | Public, presse | Les 5 grands chiffres, l'indice mois par mois, le classement des rues, la note PDF, le code pour **intégrer un graphique** dans un article |
 | Vitalité des rues | Observatoire, élus | Indice de vitalité sur 100 par zone et par rue, ses six composantes, l'offre de chaque rue, ouvertures et fermetures |
 | S'installer | Porteurs de projet | Carte des locaux confirmés ou probablement libérés, repères par rue (indice, ce qui manque, prix des locaux) |
+| Histoire du Commerce | Porteurs de projet, bailleurs, élus | L'histoire d'un local (adresse, enseigne ou SIRET) : exploitants successifs, durées et vacances, ventes du fonds et leur prix, procédures collectives, comptes publiés ou confidentiels, score de stabilité |
 | Comparer les villes | Tous | Défaillances, créations et dynamisme de plusieurs villes, avec une vue « Comprendre les chiffres » |
 
 ## Ce qui tourne tout seul (GitHub Actions)

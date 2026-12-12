@@ -1,0 +1,4 @@
+{
+  "_mode_emploi": "Corrections constatées sur place, appliquées au module Histoire du Commerce. Une entrée par établissement (SIRET à 14 chiffres). statut : « verifie » (affectation au local confirmée), « exclu » (immatriculé à l'adresse mais pas dans ce local : étage, autre cellule), « corrige » (dates rectifiées avec date_debut et/ou date_fin au format AAAA-MM-JJ). date_verification et verifie_par sont affichés dans le dossier. Exemple : {\"siret\": \"79790312700026\", \"statut\": \"verifie\", \"date_verification\": \"2026-12-11\", \"verifie_par\": \"Observatoire du Commerce\", \"note\": \"Enseigne visible en vitrine\"}",
+  "verifications": []
+}
