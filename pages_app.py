@@ -6,6 +6,7 @@ import streamlit as st
 import vue_accueil
 import vue_centre
 import vue_chiffres
+import vue_classement
 import vue_comparaison
 import vue_foncier
 import vue_installer
@@ -24,11 +25,13 @@ HISTOIRE = st.Page(histoire_commerce.page, title="Histoire du Commerce", icon=":
                    url_path="histoire-commerce")
 COMPARER = st.Page(vue_comparaison.page, title="Comparer les villes", icon=":material/compare_arrows:",
                    url_path="comparer")
+CLASSEMENT = st.Page(vue_classement.page, title="Classement des villes", icon=":material/leaderboard:",
+                     url_path="classement")
 
 SECTIONS = {
     "": [ACCUEIL],
     "Le centre-ville": [DIFFICULTES, VITALITE, CHIFFRES],
-    "Outils": [INSTALLER, FONCIER, HISTOIRE, COMPARER],
+    "Outils": [INSTALLER, FONCIER, HISTOIRE, COMPARER, CLASSEMENT],
 }
 
 MESSAGE_ERREUR = ("Cette page a rencontré un problème inattendu. Réessayez dans un instant ; s'il persiste, "
