@@ -1,6 +1,6 @@
 # Veille BODACC : commerces du centre-ville
 
-Application de l'**Observatoire du Commerce**. Pour la mettre en ligne : [DEPLOIEMENT.md](DEPLOIEMENT.md). Le logo (« Les Arcades »), ses déclinaisons, le favicon
+Application de l'**Observatoire du Commerce**. Toutes les fonctionnalités : [FONCTIONNALITES.md](FONCTIONNALITES.md). Pour la mettre en ligne : [DEPLOIEMENT.md](DEPLOIEMENT.md). Le logo (« Les Arcades »), ses déclinaisons, le favicon
 et le guide d'usage sont dans [`assets/logo/`](assets/logo/GUIDE.md).
 
 Mesure la vitalité commerciale du centre-ville de Montpellier, rue par rue, à partir des données publiques :

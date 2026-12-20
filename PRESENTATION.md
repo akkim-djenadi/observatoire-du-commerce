@@ -5,7 +5,7 @@
 > décider, accompagner et s'installer.
 
 Application : <https://observatoire-du-commerce.streamlit.app> · Développée par Akkim Djenadi pour l'Observatoire du
-Commerce.
+Commerce. Le détail de toutes les fonctionnalités : [FONCTIONNALITES.md](FONCTIONNALITES.md).
 
 ---
 
