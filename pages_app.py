@@ -10,6 +10,7 @@ import vue_classement
 import vue_comparaison
 import vue_foncier
 import vue_installer
+import vue_pouvoir_achat
 import vue_vitalite
 from pages import histoire_commerce
 
@@ -27,11 +28,13 @@ COMPARER = st.Page(vue_comparaison.page, title="Comparer les villes", icon=":mat
                    url_path="comparer")
 CLASSEMENT = st.Page(vue_classement.page, title="Classement des villes", icon=":material/leaderboard:",
                      url_path="classement")
+POUVOIR_ACHAT = st.Page(vue_pouvoir_achat.page, title="Pouvoir d'achat local", icon=":material/payments:",
+                        url_path="pouvoir-achat")
 
 SECTIONS = {
     "": [ACCUEIL],
     "Le centre-ville": [DIFFICULTES, VITALITE, CHIFFRES],
-    "Outils": [INSTALLER, FONCIER, HISTOIRE, COMPARER, CLASSEMENT],
+    "Outils": [INSTALLER, FONCIER, HISTOIRE, COMPARER, CLASSEMENT, POUVOIR_ACHAT],
 }
 
 MESSAGE_ERREUR = ("Cette page a rencontré un problème inattendu. Réessayez dans un instant ; s'il persiste, "
